@@ -91,3 +91,8 @@ GitHub Releases page.
 Copyright (C) 2026 carol.
 This program is free software: you can redistribute it and/or modify it under the terms of the
 GNU Affero General Public License version 3 or later. See [LICENSE](LICENSE).
+
+## Voices
+
+The desktop app can speak with any English voice in Speech Dispatcher (such as OpenEVV and RHVoice) or
+with classic eSpeak. Choose one in the "Voice for all my apps" list. Your choice works in all the apps.

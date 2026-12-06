@@ -31,6 +31,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
+import app_voices  # noqa: E402
+
 try:
     gi.require_version("Gst", "1.0")
     from gi.repository import Gst  # noqa: E402
@@ -133,7 +135,7 @@ def city_distance(a, b):
 # Speech, sound and accessibility helpers
 # --------------------------------------------------------------------------
 class Speaker:
-    """Speaks with espeak-ng. Urgent messages interrupt; others wait their turn."""
+    """Speaks with the voice chosen in app_voices. Urgent messages interrupt; others wait their turn."""
 
     def __init__(self):
         self.exe = shutil.which("espeak-ng") or shutil.which("espeak")
@@ -156,8 +158,7 @@ class Speaker:
     def _run(self, text):
         self.stop(clear=False)
         try:
-            self.proc = subprocess.Popen([self.exe, "-s", str(self.rate), "--", text],
-                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.proc = app_voices.start(text, self.rate)
         except OSError:
             self.proc = None
 
@@ -1565,7 +1566,7 @@ class TruckWindow(Gtk.ApplicationWindow):
             cb.connect("toggled", lambda b: self.set_setting(key, b.get_active()))
             box.pack_start(cb, False, False, 0)
 
-        check("Built-in _voice (espeak)", "speech",
+        check("Built-in _voice", "speech",
               "Speak messages aloud. Best for driving, even with a screen reader.")
         check("_Sound effects and traffic beeps", "sounds", "Beeps for traffic ahead and beside you")
         check("_Engine sound", "engine", "A hum that rises with your speed")
@@ -1574,6 +1575,8 @@ class TruckWindow(Gtk.ApplicationWindow):
         check("_Large text", "large", "Make all text bigger")
         check("_High contrast", "contrast", "Yellow on black colours")
 
+        box.pack_start(app_voices.voice_row(before=self.speaker.stop, get_rate=lambda: self.speaker.rate),
+                       False, False, 0)
         for label, key, lo, hi, step, tip in (
             ("Speech _rate", "rate", 100, 320, 10, "Words per minute for the built-in voice"),
             ("_Traffic amount", "traffic", 1, 3, 1, "1 light, 2 normal, 3 heavy")):
