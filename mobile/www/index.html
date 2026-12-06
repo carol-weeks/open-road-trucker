@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13324a">
+<title>Open Road Trucker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Open Road Trucker</h1>
+  <p id="money-line" class="money"></p>
+</header>
+
+<nav id="tabs" aria-label="Game screens">
+  <button data-page="drive">Drive</button>
+  <button data-page="jobs">Jobs</button>
+  <button data-page="garage">Garage</button>
+  <button data-page="map">Map</button>
+  <button data-page="stats">Stats</button>
+  <button data-page="settings">Settings</button>
+  <button data-page="help">Help</button>
+</nav>
+
+<p id="status" role="status" aria-live="polite">Welcome to Open Road Trucker!</p>
+
+<main>
+  <!-- First run -->
+  <section id="page-welcome" hidden>
+    <h2>Welcome, driver</h2>
+    <p>You start in Maple Ridge with a small truck and $2,000. Take jobs, deliver cargo,
+       and grow your trucking company.</p>
+    <label for="driver-name">What is your driver name?</label>
+    <input id="driver-name" type="text" value="Driver" autocomplete="off" maxlength="30">
+    <button id="start-game" class="big primary">Start driving career</button>
+  </section>
+
+  <!-- Driving -->
+  <section id="page-drive" hidden>
+    <h2 class="visually-hidden">Drive</h2>
+    <div id="hud" class="hud">
+      <span id="hud-speed"></span><span id="hud-limit"></span>
+      <span id="hud-fuel"></span><span id="hud-left"></span>
+      <span id="hud-time"></span><span id="hud-damage"></span>
+    </div>
+    <div class="road-wrap"><canvas id="road" aria-hidden="true"></canvas></div>
+    <div id="no-job" class="nojob" hidden>
+      <p>You have no job yet.</p>
+      <button class="big primary" data-goto="jobs">Open the job board</button>
+    </div>
+    <div id="controls" class="controls" role="group" aria-label="Driving controls">
+      <button id="c-left" class="ctl" aria-label="Left lane">◀ Left lane</button>
+      <button id="c-faster" class="ctl" aria-label="Faster, plus 5">▲ Faster</button>
+      <button id="c-right" class="ctl" aria-label="Right lane">Right lane ▶</button>
+      <button id="c-horn" class="ctl">Horn</button>
+      <button id="c-brake" class="ctl danger" aria-label="Brake to a stop">■ Brake</button>
+      <button id="c-fuel" class="ctl">Fuel stop</button>
+      <button id="c-ahead" class="ctl" aria-label="What is ahead">Ahead?</button>
+      <button id="c-slower" class="ctl" aria-label="Slower, minus 5">▼ Slower</button>
+      <button id="c-traffic" class="ctl" aria-label="Traffic around me">Traffic?</button>
+    </div>
+    <div class="info-row" role="group" aria-label="Trip information">
+      <button id="i-speed">Speed</button>
+      <button id="i-fuel">Fuel</button>
+      <button id="i-left">Distance</button>
+      <button id="i-time">Time</button>
+      <button id="i-money">Damage and money</button>
+      <button id="i-pause">Pause</button>
+      <button id="i-abandon">Abandon job</button>
+    </div>
+  </section>
+
+  <!-- Jobs -->
+  <section id="page-jobs" hidden>
+    <h2 id="jobs-title">Job board</h2>
+    <ul id="job-list" class="cards"></ul>
+    <div class="row">
+      <button id="new-jobs" class="big">New jobs ($50)</button>
+      <button id="buy-fuel" class="big">Buy fuel</button>
+    </div>
+  </section>
+
+  <!-- Garage -->
+  <section id="page-garage" hidden>
+    <h2 id="garage-title">Garage</h2>
+    <p id="garage-info"></p>
+    <button id="repair" class="big">Repair truck</button>
+    <h3>Upgrades for your truck</h3>
+    <div id="upgrades" class="stack"></div>
+    <h3>Truck dealer</h3>
+    <div id="dealer" class="stack"></div>
+  </section>
+
+  <!-- Map -->
+  <section id="page-map" hidden>
+    <h2>Towns and distances</h2>
+    <canvas id="map" aria-hidden="true"></canvas>
+    <ul id="map-list"></ul>
+  </section>
+
+  <!-- Stats -->
+  <section id="page-stats" hidden>
+    <h2>Your trucking career</h2>
+    <p id="stats-text"></p>
+    <button id="read-stats" class="big">Read aloud</button>
+  </section>
+
+  <!-- Settings -->
+  <section id="page-settings" hidden>
+    <h2>Settings</h2>
+    <div class="stack" id="settings-checks"></div>
+    <label for="set-rate">Voice speed</label>
+    <select id="set-rate">
+      <option value="0.75">Slow</option><option value="1">Normal</option>
+      <option value="1.3">Fast</option><option value="1.6">Very fast</option>
+      <option value="2">Fastest</option>
+    </select>
+    <label for="set-traffic">Traffic amount</label>
+    <select id="set-traffic">
+      <option value="1">Light</option><option value="2">Normal</option><option value="3">Heavy</option>
+    </select>
+    <button id="reset" class="big danger">Start a new game</button>
+  </section>
+
+  <!-- Help -->
+  <section id="page-help" hidden>
+    <h2>How to play</h2>
+    <p>Pick a job on the Jobs screen. Your truck drives by itself at the speed you choose:
+       tap <b>Faster</b> or <b>Slower</b> to change it by 5 km/h, and <b>Brake</b> to stop.
+       Tap <b>Left lane</b> or <b>Right lane</b> to overtake.</p>
+    <p>The driving buttons are always in the same places, like a phone keypad:
+       top row Left lane, Faster, Right lane. Middle row Horn, Brake, Fuel stop.
+       Bottom row Ahead, Slower, Traffic. Below them are the trip information buttons.</p>
+    <p>Stay at or below the speed limit or speed cameras will fine you. Beeps mean a vehicle is
+       ahead in your lane: faster, higher beeps mean it is closer, and the phone buzzes when it
+       is very close. A knock in the left or right ear means a car is beside you there.</p>
+    <p>Fuel stations are on the right. Move to the right lane, slow to 40 or less, and tap
+       Fuel stop when you are told the station is here. At the end, stop in the depot bay to deliver.
+       Deliver on time for a 20 percent bonus.</p>
+    <p>Sounds: the engine gets higher as you go faster and clunks when it changes gear. Clicking
+       is your indicator. A hiss is the air brake. A ding means a sign is coming up. A flash and a
+       high beep is a speeding fine. Three beeps mean low fuel. A rumble means a closed lane.
+       Glugging is fuel going in. A tune plays when you deliver.</p>
+    <p>Sighted players can also swipe on the road: swipe up or down to change speed, left or right
+       to change lanes. With a keyboard, use the arrow keys, Space to brake, H horn, R fuel,
+       1 to 7 for information and P to pause.</p>
+    <p>Open Road Trucker is free software under the GNU AGPL version 3 or later.</p>
+  </section>
+</main>
+
+<script src="logic.js"></script>
+<script src="sounds.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
