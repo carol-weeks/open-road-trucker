@@ -1,65 +1,98 @@
 # Open Road Trucker
 
-An accessible truck driving game you play by ear, made for Sona and the
-Linda screen reader. It works on any Linux desktop with GTK 3 and
-speech-dispatcher.
+An accessible truck driving game for Linux (NixOS) written in Python and GTK3.
+Take cargo jobs, drive between towns, mind the speed limits, traffic and fuel,
+deliver on time, and save up for bigger trucks.
 
-Haul cargo between ten towns. Earn money, buy four trucks and upgrade them.
-Watch out for traffic, speed cameras and roadworks, drive through rain and
-at night, and keep an eye on your fuel.
+Made for **blind and sighted players**:
 
-## What's in the game
+- Every control is on the keyboard.
+- A live engine sound rises with your speed and clunks when it changes gear.
+- Parking-sensor beeps warn about traffic ahead. They get faster and higher as you get closer.
+- Knocks on the left or right speaker mean a car is beside you.
+- Spoken alerts (espeak-ng) for road signs, speed cameras, fuel stations, roadworks and the depot.
+  Every message also goes to a status line that screen readers such as Orca can read.
+- Number keys 1–7 tell you your speed, fuel, distance, traffic, time, the next sign, and damage and money.
+- Auto brake assist, large text and high contrast options.
 
-- Cargo jobs between 10 towns: furniture, fresh produce, steel coils,
-  electronics, lumber, medical supplies and more. Longer, heavier and
-  urgent loads pay more. Fragile cargo loses more pay when the truck is
-  damaged. Deliver on time with no damage or fines for a 10 percent bonus.
-- 4 trucks: the Old Hauler you start with, the Road Runner, the Highway
-  King and the Titan Heavy. Each has its own top speed, pull, fuel tank,
-  fuel economy and most cargo it can carry.
-- Upgrades: engine tune (three levels), a bigger fuel tank, rain tires and
-  bright headlights.
-- Traffic in two lanes, with beeps that get faster as you close in on a
-  slower vehicle, and a whoosh on the side of anything you pass.
-- Speed cameras, roadworks with a closed lane, town speed limits.
-- Fuel stations on the highway, a fuel gauge, and a tow if you run dry.
-- Rain (turn on the wipers, and brake earlier) and night (turn on the
-  headlights).
-- An engine that climbs through the gears with your speed, rain on the
-  windscreen, horns, air brakes, crashes and more. All sounds are made by
-  the game itself.
-- The garage for fuel, repairs and upgrades; the truck dealer; resting
-  until morning.
-- Your game is saved in `~/.local/share/open-road-trucker/save.json`.
+## Features
+
+- 10 towns and 12 cargo types. Some cargo is fragile or hazardous, and some needs a bigger truck.
+- 4 trucks to buy, plus engine, fuel tank and eco upgrades.
+- Speed zones, speed cameras and fines, roadworks with lane closures, rain and night driving.
+- Fuel stations on the road, roadside rescue if you run dry, damage and repairs.
+- On-time bonuses, late penalties, a career stats page and a map.
+- Sound effects: engine, gear changes, indicators, horn, air brakes, crashes, camera flash,
+  low-fuel alarm, refuelling, signs ahead, and a delivery tune.
 
 ## Keys while driving
 
-- Up arrow, held: gas. Down arrow, held: brake.
-- Left and Right arrows: change lane.
-- C: cruise control on or off, at your speed.
-- Space: horn. L: headlights. W: wipers.
-- F: pull into a fuel station, below 30 miles per hour.
-- S: speed and speed limit. D: distance to go. T: time and time left.
-  G: fuel gauge. I: everything at once. N: what's next on the road.
-- R: repeat the last message. Escape or P: pause. F1: the list of keys.
+| Key | Action |
+|-----|--------|
+| Up / Down | target speed +5 / −5 km/h |
+| Page Up / Page Down | target speed +20 / −20 |
+| Space | air-brake to a stop |
+| Left / Right | change lane |
+| H | horn (slow cars may move over) |
+| R | refuel at a fuel station (right lane, 40 km/h or less) |
+| 1–7 | speed, fuel, distance, traffic around you, time left, next sign, damage and money |
+| 8 | list all keys |
+| F | where you are going |
+| M / E / V | sound effects, engine sound, voice on or off |
+| S | save |
+| P or Esc | pause |
+| F1 | help, F6 focus the road |
+| Alt+D/J/G/M/S/T/H | Drive, Jobs, Garage, Map, Stats, Settings, Help tabs |
 
-Everywhere else, the game is made of ordinary buttons: Tab and the arrow
-keys move between them, and Enter or Space presses one.
+## Build and run on NixOS
 
-## Installing on Sona
+```sh
+nix-build              # builds ./result/bin/open-road-trucker
+./result/bin/open-road-trucker
+```
 
-    ./install-local.sh
+Or for development: `nix-shell --run "python3 open_road_trucker.py"`.
 
-It appears in the menu under Games. To remove it: `./install-local.sh remove`.
+Your saved game is in `~/.local/share/open-road-trucker/save.json`.
 
-## Building and testing
+## Android phone app
 
-- `nix-build` builds the game into `result/bin/open-road-trucker`.
-- `python3 open_road_trucker.py --self-test` lets a robot driver make six
-  deliveries, with no screen and no sound, and checks buying, upgrades,
-  saving and the sounds.
+The `mobile` folder has the game for Android phones:
+
+- `mobile/www`: the game in HTML and JavaScript (rules in `logic.js`, sounds in `sounds.js`, screens in `game.js`).
+- `mobile/android`: a small Android app that shows the game. It uses the phone's own
+  text-to-speech voice, sends messages to **TalkBack**, keeps the screen on while you drive,
+  and lets the Back button pause the game.
+
+On the phone you drive with big buttons that never move, laid out like a keypad:
+
+| | | |
+|---|---|---|
+| Left lane | Faster | Right lane |
+| Horn | Brake | Fuel stop |
+| Ahead? | Slower | Traffic? |
+
+Below them are Speed, Fuel, Distance, Time, Damage and money, Pause and Abandon buttons.
+Sighted players can also swipe on the road. The phone vibrates for crashes, very close
+traffic, lane changes and warnings. A Bluetooth keyboard uses the same keys as the desktop game.
+
+Build the APK (the first build downloads the Android SDK):
+
+```sh
+cd mobile/android && nix-shell sdk.nix --run ./build.sh   # makes build/OpenRoadTrucker.apk
+```
+
+The signing key `release.keystore` is made on the first build and is not in git. Keep it safe,
+because phones only accept updates signed with the same key. Ready-made APKs are on the
+GitHub Releases page.
 
 ## License
 
-GPL-3.0-or-later. The sounds are made by the game and are free for anyone
-to use.
+Copyright (C) 2026 carol.
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License version 3 or later. See [LICENSE](LICENSE).
+
+## Voices
+
+The desktop app can speak with any English voice in Speech Dispatcher (such as OpenEVV and RHVoice) or
+with classic eSpeak. Choose one in the "Voice for all my apps" list. Your choice works in all the apps.

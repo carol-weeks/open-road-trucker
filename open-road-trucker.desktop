@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Open Road Trucker
-GenericName=Truck driving game
-Comment=Haul cargo between ten towns, by ear
+GenericName=Truck Driving Game
+Comment=Drive a truck, deliver cargo and grow your company. Works with screen readers.
 Exec=open-road-trucker
-Icon=open-road-trucker
+Icon=applications-games
 Terminal=false
-Categories=Game;Simulation;
-Keywords=truck;driving;game;accessible;
+Categories=Game;Simulation;Accessibility;GTK;
+Keywords=truck;driving;simulator;game;blind;accessible;
